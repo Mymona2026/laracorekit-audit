@@ -21,7 +21,8 @@
 | S7 | `edit-blog` بدون تحقق من صاحب المقال | `BlogResource.php:103-106` | Low | Policy بشرط الملكية (قرار تصميم) | ⚪ لم يُتحقق منه |
 | S8 | `->image()` قد يقبل SVG (XSS مخزّن محتمل) | `BlogForm.php:143`, `Settings.php:131-146` | Needs validation | تحديد jpg/png/webp. ملاحظة: يوجد اختبار `settings upload rejects executable and oversized images` | ⚪ لم يُتحقق منه |
 | S9 | `APP_DEBUG=true` و`LOG_LEVEL=debug` بملف المثال | `.env.example` | Hardening | `false` في الإنتاج | ✅ (grep) |
-| S10 | لا Security Headers / CSP | `bootstrap/app.php:14-19` | Hardening | Middleware للـ headers | ⚪ لم أنفّذ `curl -I` |
+| S10 | لا Security Headers: غابت `X-Frame-Options` و`X-Content-Type-Options` و`Content-Security-Policy` و`Referrer-Policy` | `bootstrap/app.php:14-19` | Hardening | Middleware للـ headers | ✅ `curl.exe -I http://127.0.0.1:8000/` (سيرفر `artisan serve` محلي؛ بالإنتاج قد يضيفها Nginx/Apache) |
+| S10b | ترويسة `X-Powered-By: PHP/8.5.12` تكشف نسخة PHP | إعداد PHP/السيرفر (`expose_php`) | Low | `expose_php=Off` أو حذفها بالسيرفر | ✅ نفس الأمر |
 | S11 | تسجيل مفتوح بدون تحقق من الإيميل | `User.php:5`, `laracorekit.php:9` | Hardening | تفعيل `MustVerifyEmail` | ⚪ |
 | S12 | `SESSION_SECURE_COOKIE` فارغ و`SESSION_ENCRYPT=false` | `config/session.php:172, :50` | Hardening | تفعيلها في الإنتاج | ⚪ |
 | S13 | سياسة كلمة المرور 8 أحرف فقط | `Register.php:39`, `UserForm.php:48` | Hardening | `Password::min(12)->mixedCase()` | ⚪ |
@@ -35,6 +36,7 @@
 | `/forgot-password` يكشف الإيميل | ❌ False Positive | الرسالة عامة: "If an account exists…" + الاختبار `reset link response does not disclose account existence` يمرّ |
 | `route:cache` يفشل بسبب Closures | ❌ False Positive | الأمر نجح: "Routes cached successfully" |
 | S1 الثغرات | ✅ مؤكد | `composer audit`: 81 |
+| S10 Security Headers | ✅ مؤكد | `curl.exe -I`: الـ 4 headers غايبة، و`X-Powered-By` ظاهر. (ملاحظة: كوكي الجلسة فيه `httponly` و`samesite=lax`، وبدون `Secure` لأن السيرفر `http` محلي) |
 
 ## 4. نتائج مبالغ فيها / False Positives (من مراجعة الكود)
 - `{!! !!}` في `blog-detail.blade.php:70`: المحتوى يمر بـ `sanitizeHtml()` (واختبار `public post html is sanitized` يمر)، والـ JSON-LD (سطر 23) يستخدم `JSON_HEX_*`.
