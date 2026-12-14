@@ -32,6 +32,7 @@ class BlogList extends Component
         $locale = app()->getLocale();
 
         $blogs = Blog::query()
+            ->select(['id', 'author_id', 'slug', 'title', 'excerpt', 'category', 'published_at'])
             ->published()
             ->when($this->search, function ($query) use ($locale) {
                 $query->where(function ($q) use ($locale) {
