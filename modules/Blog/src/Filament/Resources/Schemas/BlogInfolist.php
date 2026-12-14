@@ -13,7 +13,7 @@ class BlogInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('user_id')
+                TextEntry::make('author.name')
                     ->numeric(),
                 TextEntry::make('title')
                     ->columnSpanFull(),

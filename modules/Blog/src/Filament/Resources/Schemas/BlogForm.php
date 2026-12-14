@@ -109,7 +109,7 @@ class BlogForm
 
                 Section::make('Publishing')
                     ->schema([
-                        Select::make('user_id')
+                        Select::make('author_id')
                             ->label('Author')
                             ->relationship('author', 'name')
                             ->required()
